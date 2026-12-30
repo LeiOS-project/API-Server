@@ -107,9 +107,7 @@ export namespace PublisherModel.CreatePublisher {
 			.min(1, "Description is required")
 			.max(5000, "Description cannot exceed 5,000 characters.")
 			.describe("Markdown"),
-		homepage_url: z
-			.url("Homepage URL must be a valid URL.")
-			.max(500, "Homepage URL cannot exceed 500 characters."),
+		homepage_url: ApiHelperModels.HomepageUrl,
 
 		maintainer_contact_name: z
 			.string()

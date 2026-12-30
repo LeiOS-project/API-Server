@@ -19,6 +19,15 @@ export class PackageUtils {
 	static hasFlag(flag: PackageModel.PackageFlags[number]) {
 		return sql`exists (select 1 from json_each(${DB.Tables.packagesFullView.flags}) where value = ${flag})`;
 	}
+
+	/**
+	 * The package as the caller may see it: the moderation note is for site staff, and for everyone
+	 * only on deprecated packages.
+	 */
+	static forCaller(authContext: AuthHandler.AuthContext, pkg: DB.Models.PackageFullView) {
+		if (pkg.flags.includes("DEPRECATED") || PermissionHelper.isSiteStaff(authContext)) return pkg;
+		return { ...pkg, moderation_note: null };
+	}
 }
 
 /** Per-request values loaded by the parameter middlewares (this router's or a parent's). */
@@ -164,7 +173,7 @@ router.get(
 		const total = await DB.instance().$count(DB.Tables.packagesFullView, where);
 
 		return APIResponse.success(c, "Packages retrieved successfully", {
-			items,
+			items: items.map((item) => PackageUtils.forCaller(authContext, item)),
 			total,
 		} satisfies PackageModel.GetAll.Response);
 	},
@@ -309,7 +318,7 @@ router.get(
 	}),
 
 	async (c) => {
-		const pkg = c.get("package");
+		const pkg = PackageUtils.forCaller(AuthHandler.AuthContext.get(c), c.get("package"));
 
 		return APIResponse.success(
 			c,

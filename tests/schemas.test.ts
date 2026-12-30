@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { UserDataPolicies } from "../src/api/utils/shared-models/accountData";
 import { PackageModel } from "../src/api/versions/v1/routes/packages/model";
+import { PublisherModel } from "../src/api/versions/v1/routes/publishers/model";
 
 describe("Package Schema Testing", () => {
 	test("Package name validation matches the new short-name rules", async () => {
@@ -57,6 +58,25 @@ describe("Package Schema Testing", () => {
 					requires_patching: false,
 				} satisfies PackageModel.CreatePackage.Body),
 			).toEqual({ success: true, data: expect.anything() });
+		}
+	});
+
+	test("Homepages must be http or https URLs", () => {
+		const bodies = [PackageModel.UpdatePackage.Body, PublisherModel.CreatePublisher.Body.partial()];
+
+		for (const body of bodies) {
+			for (const homepage_url of ["https://example.com/a?b=c", "http://localhost:3000"]) {
+				expect(body.safeParse({ homepage_url }).success).toBe(true);
+			}
+			for (const homepage_url of [
+				"javascript:alert(1)",
+				"JavaScript://example.com/%0Aalert(1)",
+				"data:text/html,x",
+				"ftp://example.com",
+				"example.com",
+			]) {
+				expect(body.safeParse({ homepage_url }).success).toBe(false);
+			}
 		}
 	});
 });
