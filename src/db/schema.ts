@@ -224,7 +224,7 @@ export const packages = sqliteTable(
 		homepage_url: text().notNull(),
 
 		flags: text({ mode: "json" }).$type<PackageModel.PackageFlags>().notNull().default(sql`'[]'`),
-		// admin-facing reason for the HIDDEN / DEPRECATED flags
+		// reason for the HIDDEN / DEPRECATED flags: for site staff, public only on deprecated packages
 		moderation_note: text(),
 
 		// Requires patching may be controlled by a flag in the flags array in the future.

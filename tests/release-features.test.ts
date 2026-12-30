@@ -580,17 +580,24 @@ describe("Publisher verification and package moderation", () => {
 
 		const ownerView = await makeAPIRequest(`/v1/packages/${fullname}`, { authToken: ownerToken });
 		expect(ownerView.flags).toContain("HIDDEN");
-		expect(ownerView.moderation_note).toBe("Under review");
+		// The note is for site staff: members see the flag, but not the reason.
+		expect(ownerView.moderation_note).toBeNull();
+
+		const adminView = await makeAPIRequest(`/v1/packages/${fullname}`, { authToken: adminToken });
+		expect(adminView.moderation_note).toBe("Under review");
 
 		const memberList = await makeAPIRequest("/v1/packages?onlyMembershipByMe=true&limit=100", {
 			authToken: ownerToken,
 		});
-		expect(memberList.items.some((item: any) => item.id === pkg.id)).toBe(true);
+		const memberItem = memberList.items.find((item: any) => item.id === pkg.id);
+		expect(memberItem).toBeDefined();
+		expect(memberItem.moderation_note).toBeNull();
 
 		const adminList = await makeAPIRequest(`/v1/packages?flag=HIDDEN&limit=100`, {
 			authToken: adminToken,
 		});
-		expect(adminList.items.some((item: any) => item.id === pkg.id)).toBe(true);
+		const adminItem = adminList.items.find((item: any) => item.id === pkg.id);
+		expect(adminItem?.moderation_note).toBe("Under review");
 	});
 
 	test("deprecated packages stay listed with the flag", async () => {
@@ -602,6 +609,7 @@ describe("Publisher verification and package moderation", () => {
 
 		const list = await makeAPIRequest(`/v1/packages?publisherID=${publisher.id}&flag=DEPRECATED`);
 		expect(list.items.map((item: any) => item.id)).toEqual([pkg.id]);
+		expect(list.items[0].moderation_note).toBe("Use something else");
 	});
 
 	test("system-managed packages cannot be moderated", async () => {

@@ -7,6 +7,11 @@ export namespace ApiHelperModels {
 	 */
 	export const QueryBoolean = z.stringbool({ truthy: ["true"], falsy: ["false"] });
 
+	/** Homepage of a package or publisher. Shown as a link, so only web addresses (no `javascript:`). */
+	export const HomepageUrl = z
+		.url({ protocol: /^https?$/, error: "Homepage URL must be a valid http or https URL." })
+		.max(500, "Homepage URL cannot exceed 500 characters.");
+
 	/** Response shape of every paginated list endpoint: one page of items plus the total match count. */
 	export function Paginated<T extends z.ZodType>(item: T) {
 		return z.object({

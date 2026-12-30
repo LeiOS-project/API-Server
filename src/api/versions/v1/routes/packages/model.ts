@@ -106,9 +106,7 @@ export namespace PackageModel.CreatePackage {
 			.min(1, "Description is required")
 			.max(5000, "Description cannot exceed 5,000 characters.")
 			.describe("Markdown"),
-		homepage_url: z
-			.url("Homepage URL must be a valid URL.")
-			.max(500, "Homepage URL cannot exceed 500 characters."),
+		homepage_url: ApiHelperModels.HomepageUrl,
 		requires_patching: z.boolean().default(false),
 		// Allowlist: flags, moderation_note and the release pointers are server-/admin-managed.
 	}).pick({
